@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Library | Book catalogue</title>
+    <link rel="icon" href="./assets/book.svg" type="image/svg+xml">
+    <script type="module" crossorigin src="./main.js"></script>
+  </head>
+  <body>
+    <header id="top">
+      <div class="container header-content">
+        <a class="brand" href="./">
+          <img src="./assets/book.svg" alt="" width="42" height="42">
+          The Library
+        </a>
+        <a class="favorites-link" href="#favorites">Favorites (<span id="mobile-count">0</span>)</a>
+        <button id="theme" type="button" aria-label="Dark mode">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+               stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+            <g class="sun">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+            </g>
+          </svg>
+          <span>Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="intro" aria-labelledby="heading">
+        <img class="illustration left" src="./assets/books.svg" alt="">
+        <img class="illustration right" src="./assets/coffee.svg" alt="">
+        <h1 id="heading">Discover Your Next <em>Great Read</em></h1>
+        <p>Search millions of books and save your favorites in one place.</p>
+        <form role="search">
+          <label class="search-box">
+            <img src="./assets/search.svg" width="20" height="20" alt="">
+            <input id="query" type="search" aria-label="Search books"
+                   placeholder="Search by title or author…" autocomplete="off">
+          </label>
+          <button type="submit">Find</button>
+        </form>
+      </section>
+
+      <p id="storage-warning" role="alert" hidden></p>
+      <div class="catalogue">
+        <section aria-labelledby="results-heading">
+          <div class="toolbar">
+            <h2 id="results-heading">Featured books</h2>
+            <select id="author" aria-label="Filter by author"></select>
+          </div>
+          <p id="status" role="status"></p>
+          <div id="books"></div>
+        </section>
+
+        <aside id="favorites" aria-labelledby="favorites-heading">
+          <div class="favorites-title">
+            <img src="./assets/heart.svg" width="20" height="20" alt="">
+            <h2 id="favorites-heading">Favorites</h2>
+            <span id="count" aria-live="polite">0</span>
+          </div>
+          <div id="saved-books"></div>
+          <div id="empty-favorites">
+            <img src="./assets/open-book.svg" alt="" width="98" height="78">
+            <h3>No favorites yet</h3>
+            <p>Click the heart on a book to save it here.</p>
+          </div>
+        </aside>
+      </div>
+      <a class="back-link" href="#top">Back to search ↑</a>
+    </main>
+
+    <footer>Powered by <a href="https://openlibrary.org/">Open Library</a></footer>
+
+    <template id="book-template">
+      <article>
+        <div class="cover">No cover</div>
+        <div class="details">
+          <h3></h3>
+          <p class="authors"></p>
+          <p class="year"></p>
+        </div>
+        <button class="heart" type="button">
+          <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor"
+               stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 21 3.6 12.6C-2 6.7 6.1-.7 12 5.6 17.9-.7 26 6.7 20.4 12.6Z"/>
+          </svg>
+        </button>
+      </article>
+    </template>
+  </body>
+</html>
