@@ -137,10 +137,18 @@ form button:hover { filter: brightness(.9); }
   gap: 20px 14px;
 }
 
-#books article, aside {
+#books article, .placeholder, aside {
   background: var(--white);
   border-radius: 12px;
   overflow: hidden;
+}
+
+.placeholder { padding-bottom: 90px; }
+.placeholder::before {
+  content: '';
+  display: block;
+  aspect-ratio: 2 / 3;
+  background: var(--secondary);
 }
 
 #books article {

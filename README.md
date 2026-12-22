@@ -6,7 +6,9 @@
 
 [Simple books catalogue assignment](https://drive.google.com/file/d/1swszcMU9rF_-zRJaA2VchPuU_d7yrAbs/view)
 
-Search Open Library by title, author or keyword. Click **Find** or pause typing for 600 ms. You can filter the first 30 results by author. Clear the search to return to the ten books from the assignment. Their details come from the same API as the search results.
+Search Open Library by title, author or keyword. The search starts 400 ms after you stop typing. The page remembers up to ten searches until you reload it. Click **Find** to get fresh results.
+
+You can filter the first 30 results by author. Clear the search to return to the ten books from the assignment. Their details come from the same API as the search results.
 
 Click a heart to add or remove a favorite. Favorites and the light or dark theme are saved in `localStorage`.
 

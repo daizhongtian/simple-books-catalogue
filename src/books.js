@@ -7,13 +7,15 @@ export function setHeart(button, saved) {
   button.classList.toggle('saved', saved);
 }
 
-export function createCard(book, saved, onToggle) {
+export function createCard(book, saved, onToggle, firstRow = false) {
   const card = template.content.querySelector('article').cloneNode(true);
   const cover = card.querySelector('.cover');
   if (book.cover_i) {
     const image = new Image();
     image.alt = '';
-    image.loading = 'lazy';
+    image.loading = firstRow ? 'eager' : 'lazy';
+    if (firstRow) image.fetchPriority = 'high';
+    image.decoding = 'async';
     const url = `https://covers.openlibrary.org/b/id/${book.cover_i}`;
     // A thumbnail can still be available when the original fails.
     function tryThumbnail() {

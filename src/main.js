@@ -15,6 +15,7 @@ const theme = document.querySelector('#theme');
 const status = document.querySelector('#status');
 const grid = document.querySelector('#books');
 const savedBooks = document.querySelector('#saved-books');
+const searchCache = new Map();
 
 let books = [];
 let featuredBooks = [];
@@ -57,9 +58,13 @@ function toggleFavorite(book) {
 
 function showBooks() {
   grid.replaceChildren();
+  if (!books.length) return;
+
+  const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
   for (const book of books) {
     if (!author.value || book.author_name?.includes(author.value)) {
-      grid.append(createCard(book, isFavorite(book), toggleFavorite));
+      const firstRow = grid.childElementCount < columns;
+      grid.append(createCard(book, isFavorite(book), toggleFavorite, firstRow));
     }
   }
 }
@@ -76,6 +81,26 @@ function setResults(results, message = '') {
   showBooks();
 }
 
+function showLoading(message) {
+  setResults([], message || 'Loading...');
+  for (let i = 0; i < 10; i++) {
+    const placeholder = document.createElement('div');
+    placeholder.className = 'placeholder';
+    placeholder.setAttribute('aria-hidden', 'true');
+    grid.append(placeholder);
+  }
+}
+
+function cacheResults(text, results) {
+  // Reinsert a refreshed search at the end so we drop the oldest one first.
+  searchCache.delete(text);
+  if (results.length) searchCache.set(text, results);
+  if (searchCache.size > 10) {
+    const oldest = searchCache.keys().next().value;
+    searchCache.delete(oldest);
+  }
+}
+
 async function search(firstVisit = false) {
   clearTimeout(timer);
   request?.abort();
@@ -86,14 +111,21 @@ async function search(firstVisit = false) {
     return;
   }
 
-  setResults([], hint || 'Loading...');
+  // Keep the cards visible when Find refreshes the same search.
+  if (books === searchCache.get(text)) {
+    status.textContent = 'Loading...';
+  } else {
+    showLoading(hint);
+  }
+
   const controller = new AbortController();
   request = controller;
   const timeout = setTimeout(() => controller.abort('timeout'), 15000);
   try {
     const results = await searchBooks(text, controller.signal);
     if (controller.signal.aborted) return;
-    if (!text) featuredBooks = results;
+    if (text) cacheResults(text, results);
+    else featuredBooks = results;
     setResults(results, results.length ? hint : 'Nothing found. Try a different title or author.');
   } catch {
     // Ignore cancellations when a newer search takes over.
@@ -113,10 +145,13 @@ form.addEventListener('submit', event => {
 query.addEventListener('input', () => {
   clearTimeout(timer);
   request?.abort();
-  if (query.value.trim()) {
-    timer = setTimeout(search, 600);
-  } else {
+  const text = query.value.trim();
+  if (!text) {
     search();
+  } else if (searchCache.has(text)) {
+    setResults(searchCache.get(text));
+  } else {
+    timer = setTimeout(search, 400);
   }
 });
 
