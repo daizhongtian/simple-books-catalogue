@@ -1,8 +1,4 @@
-function showWarning() {
-  const warning = document.querySelector('#storage-warning');
-  warning.textContent = 'Browser storage is unavailable. Changes may be lost when you reload.';
-  warning.hidden = false;
-}
+const warning = document.querySelector('#storage-warning');
 
 export function loadFavorites() {
   try {
@@ -11,7 +7,7 @@ export function loadFavorites() {
       return books.filter(book => book?.key && book.title);
     }
   } catch {
-    showWarning();
+    warning.hidden = false;
   }
   return [];
 }
@@ -20,33 +16,23 @@ export function saveFavorites(books) {
   try {
     localStorage.setItem('library-favorites', JSON.stringify(books));
   } catch {
-    showWarning();
+    warning.hidden = false;
   }
 }
 
-export function setupTheme() {
-  const button = document.querySelector('#theme');
-
-  function setTheme(dark) {
-    document.body.classList.toggle('dark', dark);
-    const label = dark ? 'Light mode' : 'Dark mode';
-    button.setAttribute('aria-label', label);
-    button.querySelector('span').textContent = label;
-  }
-
+export function loadTheme() {
   try {
-    setTheme(localStorage.getItem('library-theme') === 'dark');
+    return localStorage.getItem('library-theme') === 'dark';
   } catch {
-    showWarning();
+    warning.hidden = false;
+    return false;
   }
+}
 
-  button.addEventListener('click', () => {
-    const dark = !document.body.classList.contains('dark');
-    setTheme(dark);
-    try {
-      localStorage.setItem('library-theme', dark ? 'dark' : 'light');
-    } catch {
-      showWarning();
-    }
-  });
+export function saveTheme(dark) {
+  try {
+    localStorage.setItem('library-theme', dark ? 'dark' : 'light');
+  } catch {
+    warning.hidden = false;
+  }
 }

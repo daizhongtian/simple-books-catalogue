@@ -15,20 +15,19 @@ export function createCard(book, saved, onToggle) {
     image.alt = '';
     image.loading = 'lazy';
     const url = `https://covers.openlibrary.org/b/id/${book.cover_i}`;
-    // Request small covers first. Use the original if a thumbnail is missing.
-    image.addEventListener('error', () => {
-      if (image.srcset) {
-        image.removeAttribute('srcset');
+    // A thumbnail can still be available when the original fails.
+    function tryThumbnail() {
+      if (image.src === url + '.jpg') {
+        image.src = url + '-M.jpg';
       } else {
         cover.textContent = 'No cover';
       }
-    });
-    image.addEventListener('load', () => {
-      // Open Library sometimes returns a single blank pixel for a missing image.
-      if (image.naturalWidth <= 1) cover.textContent = 'No cover';
-    });
-    image.srcset = `${url}-M.jpg 1x, ${url}-L.jpg 2x`;
-    image.src = `${url}.jpg`;
+    }
+    image.onerror = tryThumbnail;
+    image.onload = () => {
+      if (image.naturalWidth <= 1) tryThumbnail();
+    };
+    image.src = url + '.jpg';
     cover.replaceChildren(image);
   }
 

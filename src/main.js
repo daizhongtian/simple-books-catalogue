@@ -1,8 +1,7 @@
-import styles from './style.css?inline';
+import styles from './catalogue.css?inline';
 import { searchBooks } from './api.js';
 import { createCard, setHeart } from './books.js';
-import { featuredBooks } from './featured.js';
-import { loadFavorites, saveFavorites, setupTheme } from './storage.js';
+import { loadFavorites, saveFavorites, loadTheme, saveTheme } from './storage.js';
 
 // Keep the styles in the JS bundle so the build doesn't need a separate CSS file.
 const style = document.createElement('style');
@@ -12,12 +11,13 @@ document.head.append(style);
 const form = document.querySelector('form');
 const query = document.querySelector('#query');
 const author = document.querySelector('#author');
-const heading = document.querySelector('#results-heading');
+const theme = document.querySelector('#theme');
 const status = document.querySelector('#status');
 const grid = document.querySelector('#books');
 const savedBooks = document.querySelector('#saved-books');
 
-let books = featuredBooks;
+let books = [];
+let featuredBooks = [];
 let favorites = loadFavorites();
 let timer;
 let request;
@@ -31,9 +31,10 @@ function showFavorites() {
   for (const book of favorites) {
     savedBooks.append(createCard(book, true, toggleFavorite));
   }
-  document.querySelector('#count').textContent = favorites.length;
-  document.querySelector('#mobile-count').textContent = favorites.length;
-  document.querySelector('#empty-favorites').hidden = favorites.length > 0;
+  const count = favorites.length;
+  document.querySelector('#count').textContent = count === 1 ? '1 book saved' : `${count} books saved`;
+  document.querySelector('#mobile-count').textContent = count;
+  document.querySelector('#empty-favorites').hidden = count > 0;
 }
 
 function toggleFavorite(book) {
@@ -75,26 +76,25 @@ function setResults(results, message = '') {
   showBooks();
 }
 
-async function search() {
+async function search(firstVisit = false) {
   clearTimeout(timer);
   request?.abort();
   const text = query.value.trim();
-  if (!text) {
-    heading.textContent = 'Featured books';
-    setResults(featuredBooks, 'Enter a query');
+  const hint = !text && !firstVisit ? 'Enter a query' : '';
+  if (!text && featuredBooks.length) {
+    setResults(featuredBooks, hint);
     return;
   }
 
-  heading.textContent = 'Search results';
-  setResults([], 'Loading...');
+  setResults([], hint || 'Loading...');
   const controller = new AbortController();
   request = controller;
   const timeout = setTimeout(() => controller.abort('timeout'), 15000);
   try {
     const results = await searchBooks(text, controller.signal);
-    if (!controller.signal.aborted) {
-      setResults(results, results.length ? '' : 'Nothing found. Try a different title or author.');
-    }
+    if (controller.signal.aborted) return;
+    if (!text) featuredBooks = results;
+    setResults(results, results.length ? hint : 'Nothing found. Try a different title or author.');
   } catch {
     // Ignore cancellations when a newer search takes over.
     if (!controller.signal.aborted || controller.signal.reason === 'timeout') {
@@ -121,6 +121,12 @@ query.addEventListener('input', () => {
 });
 
 author.addEventListener('change', showBooks);
-setupTheme();
+theme.checked = loadTheme();
+document.body.classList.toggle('dark', theme.checked);
+theme.addEventListener('change', () => {
+  document.body.classList.toggle('dark', theme.checked);
+  saveTheme(theme.checked);
+});
+
 showFavorites();
-setResults(featuredBooks);
+search(true);
